@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xmile version="1.0" xmlns="http://docs.oasis-open.org/xmile/ns/XMILE/v1.0" xmlns:isee="http://iseesystems.com/XMILE">
+  <header>
+    <smile version="1.0" namespace="std, isee"/>
+    <name>Agua_PLMDS_SD_IPML_Q1</name>
+    <uuid>metis-ipml-sd-2026-12-02</uuid>
+    <vendor>METIS Lab — UNAB</vendor>
+    <product version="4.3" lang="en">Stella Architect / METIS IPML-SD Calibrated Model</product>
+  </header>
+  <sim_specs isee:sim_duration="1.5" isee:simulation_delay="0.05" method="RK4" time_units="Months">
+    <start>0</start>
+    <stop>132</stop>
+    <dt reciprocal="true">4</dt>
+  </sim_specs>
+  <model>
+    <variables>
+      <stock name="Humedad_Suelo">
+        <eqn>140.0</eqn>
+        <inflow>precipitacion_efectiva</inflow>
+        <outflow>et_real</outflow>
+        <outflow>percolacion</outflow>
+        <outflow>escorrentia</outflow>
+        <non_negative/>
+        <units>mm</units>
+      </stock>
+      <stock name="Reserva_Hidrica_Util">
+        <eqn>85.0</eqn>
+        <inflow>recarga_subterranea</inflow>
+        <inflow>aporte_cuenca</inflow>
+        <outflow>extraccion</outflow>
+        <outflow>descarga_base</outflow>
+        <non_negative/>
+        <units>Mm3</units>
+      </stock>
+      <stock name="Calidad_y_Cobertura_Datos">
+        <eqn>0.6816</eqn>
+        <inflow>mantenimiento_datos</inflow>
+        <outflow>degradacion_datos</outflow>
+        <non_negative/>
+        <units>Dmnl</units>
+      </stock>
+      <stock name="Respuesta_y_Capacidad_Gestion">
+        <eqn>0.20</eqn>
+        <inflow>accion_gestion</inflow>
+        <outflow>erosion_capacidad</outflow>
+        <non_negative/>
+        <units>Dmnl</units>
+      </stock>
+
+      <flow name="precipitacion_efectiva"><eqn>precipitacion * coef_infiltracion * MAX(0.20, 1.0 - 0.20 * (Humedad_Suelo / capacidad_campo))</eqn><non_negative/><units>mm/Months</units></flow>
+      <flow name="et_real"><eqn>MIN(Humedad_Suelo, et_potencial * MIN(1.0, Humedad_Suelo / capacidad_campo))</eqn><non_negative/><units>mm/Months</units></flow>
+      <flow name="percolacion"><eqn>MIN(Humedad_Suelo, 0.15 * Humedad_Suelo)</eqn><non_negative/><units>mm/Months</units></flow>
+      <flow name="escorrentia"><eqn>MIN(Humedad_Suelo, 0.45 * Humedad_Suelo * ((Humedad_Suelo / capacidad_campo) ^ 2))</eqn><non_negative/><units>mm/Months</units></flow>
+      <flow name="recarga_subterranea"><eqn>percolacion * 0.80</eqn><non_negative/><units>Mm3/Months</units></flow>
+      <flow name="aporte_cuenca"><eqn>escorrentia * 0.45</eqn><non_negative/><units>Mm3/Months</units></flow>
+      <flow name="extraccion"><eqn>MIN(Reserva_Hidrica_Util, demanda_efectiva * (Reserva_Hidrica_Util / (Reserva_Hidrica_Util + 40.0)))</eqn><non_negative/><units>Mm3/Months</units></flow>
+      <flow name="descarga_base"><eqn>MIN(Reserva_Hidrica_Util, 0.22 * Reserva_Hidrica_Util * ((Reserva_Hidrica_Util / 85.0) ^ 2))</eqn><non_negative/><units>Mm3/Months</units></flow>
+      <flow name="mantenimiento_datos"><eqn>MAX(0, (1.0 - Calidad_y_Cobertura_Datos) * (0.048 + 0.022 * Respuesta_y_Capacidad_Gestion + 0.028 * esfuerzo_interoperabilidad_ipml))</eqn><non_negative/><units>1/Months</units></flow>
+      <flow name="degradacion_datos"><eqn>MIN(Calidad_y_Cobertura_Datos, Calidad_y_Cobertura_Datos * (0.024 + 0.025 * estres_hidrico))</eqn><non_negative/><units>1/Months</units></flow>
+      <flow name="accion_gestion"><eqn>MAX(0, (1.0 - Respuesta_y_Capacidad_Gestion) * (senal_gestion_activa / MAX(0.6, lambda_efectivo)))</eqn><non_negative/><units>1/Months</units></flow>
+      <flow name="erosion_capacidad"><eqn>MIN(Respuesta_y_Capacidad_Gestion, 0.032 * Respuesta_y_Capacidad_Gestion)</eqn><non_negative/><units>1/Months</units></flow>
+
+      <aux name="precipitacion"><eqn>115.0</eqn><gf><xscale min="0" max="132"/><ypts>115,78,124,142,92,110,148,154,72,84,128,120</ypts></gf><units>mm/Months</units></aux>
+      <aux name="et_potencial"><eqn>32.0 + 2.0 * SIN(2 * PI * (TIME - 2.0) / 12.0)</eqn><units>mm/Months</units></aux>
+      <aux name="capacidad_campo"><eqn>175.0</eqn><units>mm</units></aux>
+      <aux name="coef_infiltracion"><eqn>0.90</eqn><units>Dmnl</units></aux>
+      <aux name="reserva_objetivo"><eqn>86.0</eqn><units>Mm3</units></aux>
+      <aux name="demanda_base"><eqn>28.0</eqn><units>Mm3/Months</units></aux>
+      <aux name="brecha_reserva"><eqn>MAX(0, (reserva_objetivo - Reserva_Hidrica_Util) / reserva_objetivo)</eqn><units>Dmnl</units></aux>
+      <aux name="estres_hidrico"><eqn>MIN(1, 1.6 * brecha_reserva)</eqn><units>Dmnl</units></aux>
+      <aux name="ipml_efectivo"><eqn>1.0</eqn><units>Dmnl</units></aux>
+      <aux name="umbral_ipml"><eqn>0.80</eqn><units>Dmnl</units></aux>
+      <aux name="umbral_cobertura"><eqn>0.30</eqn><units>Dmnl</units></aux>
+      <aux name="compuerta_ipml"><eqn>(1 / (1 + EXP(-(ipml_efectivo - umbral_ipml) / 0.04))) * (1 / (1 + EXP(-(Calidad_y_Cobertura_Datos - umbral_cobertura) / 0.04)))</eqn><units>Dmnl</units></aux>
+      <aux name="tau_cuenca"><eqn>3.0</eqn><units>Months</units></aux>
+      <aux name="lambda_efectivo"><eqn>MAX(0.8, 4.6 + 2.2 * MAX(0, 1 - Calidad_y_Cobertura_Datos / 0.85) - 2.85 * compuerta_ipml)</eqn><units>Months</units></aux>
+      <aux name="trampa_retardo"><eqn>1 / (1 + EXP(-(lambda_efectivo - tau_cuenca) / 0.35))</eqn><units>Dmnl</units></aux>
+      <aux name="esfuerzo_interoperabilidad_ipml"><eqn>0.70 * compuerta_ipml</eqn><units>Dmnl</units></aux>
+      <aux name="senal_gestion_activa"><eqn>MIN(1.0, compuerta_ipml * (0.38 + 0.72 * MIN(1.0, 0.65 * estres_hidrico + 0.35 * (1.0 - Calidad_y_Cobertura_Datos))))</eqn><units>Dmnl</units></aux>
+      <aux name="demanda_efectiva"><eqn>MAX(8.0, demanda_base * (1.0 + 0.45 * trampa_retardo * brecha_reserva) * (1.0 - 0.22 * Respuesta_y_Capacidad_Gestion))</eqn><units>Mm3/Months</units></aux>
+    </variables>
+    <views>
+      <view isee:show_pages="false" page_width="1200" page_height="800" type="stock_flow">
+        <stock x="240" y="180" name="Humedad_Suelo"/>
+        <stock x="660" y="180" name="Reserva_Hidrica_Util"/>
+        <stock x="240" y="440" name="Calidad_y_Cobertura_Datos"/>
+        <stock x="660" y="440" name="Respuesta_y_Capacidad_Gestion"/>
+      </view>
+    </views>
+  </model>
+</xmile>

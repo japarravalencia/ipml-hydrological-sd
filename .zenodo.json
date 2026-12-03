@@ -1,0 +1,34 @@
+{
+  "title": "IPML + System Dynamics: Reproducible Model, Dataset, and Interactive Web Simulator for Traceable Hydrological Modelling",
+  "upload_type": "software",
+  "description": "Reproducibility package for the Environmental Modelling & Software manuscript: includes the calibrated 4-stock XMILE 1.0 System Dynamics model (Agua_PLMDS_calibrado.stmx), the 132-month calibrated benchmark series (serie_sd_ipml_132m.csv), the Python RK4/Sobol/Theil verification suite, and the interactive HTML5 web simulator (docs/index.html).",
+  "creators": [
+    {
+      "name": "Parra Valencia, Jorge Andrick",
+      "affiliation": "Faculty of Engineering, Universidad Autónoma de Bucaramanga (UNAB), Bucaramanga, Colombia"
+    },
+    {
+      "name": "Barreto, José Daniel",
+      "affiliation": "Faculty of Engineering, Universidad Autónoma de Bucaramanga (UNAB), Bucaramanga, Colombia"
+    },
+    {
+      "name": "Riatiga Peña, Juan Carlos",
+      "affiliation": "Faculty of Engineering, Universidad Autónoma de Bucaramanga (UNAB), Bucaramanga, Colombia"
+    },
+    {
+      "name": "Marín Ospina, Beatriz Eugenia",
+      "affiliation": "Faculty of Engineering, Institución Universitaria Antonio José Camacho (UNICAMACHO), Cali, Colombia"
+    }
+  ],
+  "keywords": [
+    "feature prioritization",
+    "IPML",
+    "System Dynamics",
+    "hydroinformatics",
+    "Environmental Modelling & Software",
+    "delay trap",
+    "XMILE"
+  ],
+  "license": "MIT",
+  "version": "1.0.0"
+}

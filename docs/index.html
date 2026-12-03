@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IPML + System Dynamics Interactive Hydrological Simulator (132 Months, RK4)</title>
+  <style>
+    :root { --bg:#0f172a; --panel:#1e293b; --card:#162033; --border:#334155; --text:#f1f5f9; --muted:#94a3b8; --navy:#38bdf8; --teal:#14b8a6; --gold:#f59e0b; --crimson:#ef4444; --radius:12px; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.45; min-height:100vh; }
+    header { background:linear-gradient(135deg,#0b1930 0%,#132c4e 100%); border-bottom:1px solid var(--border); padding:18px 24px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    header h1 { font-size:1.15rem; font-weight:700; }
+    header p { font-size:.82rem; color:var(--muted); margin-top:2px; }
+    .badge-row { display:flex; gap:8px; flex-wrap:wrap; }
+    .badge { font-size:.72rem; font-weight:600; padding:4px 10px; border-radius:999px; background:rgba(20,184,166,.14); color:#5eead4; border:1px solid rgba(20,184,166,.35); }
+    .badge.gold { background:rgba(245,158,11,.14); color:#fcd34d; border-color:rgba(245,158,11,.35); }
+    .layout { display:grid; grid-template-columns:330px 1fr; gap:18px; padding:18px 24px 28px; max-width:1520px; margin:0 auto; }
+    @media (max-width:1024px) { .layout { grid-template-columns:1fr; } }
+    .sidebar { background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:16px; display:flex; flex-direction:column; gap:14px; height:fit-content; }
+    .sec-title { font-size:.78rem; text-transform:uppercase; letter-spacing:.06em; color:var(--navy); font-weight:700; border-bottom:1px solid var(--border); padding-bottom:6px; margin-bottom:6px; }
+    .ctrl { margin-bottom:10px; }
+    .ctrl-head { display:flex; justify-content:space-between; font-size:.8rem; margin-bottom:3px; }
+    .ctrl-val { font-weight:700; color:#e2e8f0; font-variant-numeric:tabular-nums; }
+    input[type="range"] { width:100%; accent-color:var(--teal); cursor:pointer; }
+    .btn-row { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:6px; }
+    button { background:var(--card); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:8px 10px; font-size:.8rem; font-weight:600; cursor:pointer; }
+    button.primary { background:var(--teal); color:#042f2e; border-color:var(--teal); }
+    .toggle-row { display:flex; align-items:center; justify-content:space-between; font-size:.8rem; padding:6px 8px; background:var(--card); border:1px solid var(--border); border-radius:8px; }
+    .main { display:flex; flex-direction:column; gap:16px; }
+    .kpi-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; }
+    @media (max-width:1200px) { .kpi-grid { grid-template-columns:repeat(2,1fr); } }
+    .kpi { background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:12px 14px; }
+    .kpi-lbl { font-size:.72rem; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+    .kpi-num { font-size:1.25rem; font-weight:800; margin-top:4px; font-variant-numeric:tabular-nums; }
+    .kpi-sub { font-size:.74rem; color:var(--muted); margin-top:2px; }
+    .ok { color:#5eead4; } .warn { color:#fcd34d; } .bad { color:#fca5a5; }
+    .charts-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    @media (max-width:900px) { .charts-grid { grid-template-columns:1fr; } }
+    .chart-card { background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:12px 14px; }
+    .chart-title { font-size:.84rem; font-weight:700; margin-bottom:6px; }
+    .legend { display:flex; gap:10px; flex-wrap:wrap; font-size:.71rem; color:var(--muted); margin-bottom:6px; }
+    .leg-item { display:inline-flex; align-items:center; gap:5px; }
+    .swatch { width:12px; height:3px; border-radius:2px; display:inline-block; }
+    .dot { width:7px; height:7px; border-radius:50%; display:inline-block; }
+    canvas { width:100%; height:235px; display:block; border-radius:6px; background:#0b1220; }
+    .audit-bar { background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:12px 16px; font-size:.78rem; color:var(--muted); display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+    .audit-bar strong { color:var(--text); }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>IPML + Continuous-Time System Dynamics Hydrological Simulator</h1>
+      <p>4-Stock RK4 Model (132 Months, &Delta;t = 0.25 mo) &bull; Delay-Trap (&lambda; &gt; &tau;) &amp; Empirical Reality Check (Master Dataset V04)</p>
+    </div>
+    <div class="badge-row">
+      <span class="badge">Environmental Modelling &amp; Software</span>
+      <span class="badge gold">UNAB &bull; UNICAMACHO</span>
+      <span class="badge">DOI: 10.5281/zenodo.24766655</span>
+    </div>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+      <div>
+        <div class="sec-title">1. IPML Gates &amp; Multicriteria Weights</div>
+        <div class="ctrl"><div class="ctrl-head"><span>IPML Gate Threshold (&ge;)</span><span class="ctrl-val" id="v_umbral_ipml">0.80</span></div><input type="range" id="umbral_ipml" min="0.65" max="0.95" step="0.01" value="0.80" /></div>
+        <div class="ctrl"><div class="ctrl-head"><span>Min Coverage Gate (&ge;)</span><span class="ctrl-val" id="v_umbral_cob">0.30</span></div><input type="range" id="umbral_cob" min="0.15" max="0.65" step="0.01" value="0.30" /></div>
+        <div class="ctrl"><div class="ctrl-head"><span>Initial Completeness CAL(0)</span><span class="ctrl-val" id="v_cal0">0.6816</span></div><input type="range" id="cal0" min="0.20" max="0.90" step="0.01" value="0.6816" /></div>
+        <div class="ctrl"><div class="ctrl-head"><span>Candidate Signal PR</span><span class="ctrl-val" id="v_pr">1.00</span></div><input type="range" id="pr_val" min="0.00" max="1.00" step="0.05" value="1.00" /></div>
+      </div>
+      <div>
+        <div class="sec-title">2. Basin Physics &amp; Governance</div>
+        <div class="ctrl"><div class="ctrl-head"><span>Infiltration Coefficient</span><span class="ctrl-val" id="v_inf">0.90</span></div><input type="range" id="coef_inf" min="0.70" max="1.05" step="0.01" value="0.90" /></div>
+        <div class="ctrl"><div class="ctrl-head"><span>Base Water Demand (Mm&sup3;/mo)</span><span class="ctrl-val" id="v_dem">28.0</span></div><input type="range" id="dem_base" min="18.0" max="38.0" step="0.5" value="28.0" /></div>
+        <div class="ctrl"><div class="ctrl-head"><span>Basin Time Constant &tau; (mo)</span><span class="ctrl-val" id="v_tau">3.0</span></div><input type="range" id="tau_val" min="1.5" max="5.0" step="0.1" value="3.0" /></div>
+        <label class="toggle-row"><span>Extreme Test: Zero Rain (P = 0)</span><input type="checkbox" id="zero_rain" /></label>
+      </div>
+      <div>
+        <div class="sec-title">3. Actions</div>
+        <div class="btn-row"><button id="btn_reset">Reset Calibrated</button><button class="primary" id="btn_csv">Export CSV</button></div>
+      </div>
+    </aside>
+    <main class="main">
+      <section class="kpi-grid">
+        <div class="kpi"><div class="kpi-lbl">S3 Final Reserve RH(132)</div><div class="kpi-num ok" id="k_rh_s3">--</div><div class="kpi-sub" id="k_rh_s1">vs. S1: --</div></div>
+        <div class="kpi"><div class="kpi-lbl">Drought Min Reserve</div><div class="kpi-num ok" id="k_rh_min">--</div><div class="kpi-sub" id="k_rh_min_s1">S1 Min: --</div></div>
+        <div class="kpi"><div class="kpi-lbl">S3 Effective Latency &lambda;</div><div class="kpi-num ok" id="k_lam_s3">--</div><div class="kpi-sub" id="k_lam_red">Cut vs. S1: --</div></div>
+        <div class="kpi"><div class="kpi-lbl">IPML Score &amp; Gate</div><div class="kpi-num" id="k_ipml">--</div><div class="kpi-sub" id="k_gate">Gate: --</div></div>
+        <div class="kpi"><div class="kpi-lbl">Reality Check (RH)</div><div class="kpi-num ok" id="k_mape">--</div><div class="kpi-sub" id="k_theil">Theil U: --</div></div>
+      </section>
+      <section class="charts-grid">
+        <div class="chart-card"><div class="chart-title">(a) Empirical Reality Check: Water Reserve RH(t) [Mm&sup3;]</div><div class="legend"><span class="leg-item"><span class="swatch" style="background:#14b8a6"></span>S3: IPML-Gated</span><span class="leg-item"><span class="swatch" style="background:#f59e0b"></span>S2: Reactive</span><span class="leg-item"><span class="swatch" style="background:#ef4444"></span>S1: Baseline</span><span class="leg-item"><span class="dot" style="background:#38bdf8"></span>Ref V04</span></div><canvas id="c_rh"></canvas></div>
+        <div class="chart-card"><div class="chart-title">(b) Soil Moisture Calibration HS(t) [mm]</div><div class="legend"><span class="leg-item"><span class="swatch" style="background:#38bdf8"></span>Simulated HS(t) RK4</span><span class="leg-item"><span class="dot" style="background:#ef4444"></span>Ref V04</span></div><canvas id="c_hs"></canvas></div>
+        <div class="chart-card"><div class="chart-title">(c) Effective Latency &lambda;<sub>eff</sub>(t) vs. &tau; [Months]</div><div class="legend"><span class="leg-item"><span class="swatch" style="background:#ef4444"></span>S1</span><span class="leg-item"><span class="swatch" style="background:#f59e0b"></span>S2</span><span class="leg-item"><span class="swatch" style="background:#14b8a6"></span>S3</span><span class="leg-item"><span class="swatch" style="background:#94a3b8"></span>&tau;</span></div><canvas id="c_lam"></canvas></div>
+        <div class="chart-card"><div class="chart-title">(d) Loops That Matter (LTM) in S3 [%]</div><div class="legend"><span class="leg-item"><span class="swatch" style="background:#14b8a6"></span>B2(&minus;)</span><span class="leg-item"><span class="swatch" style="background:#38bdf8"></span>B1(&minus;)</span><span class="leg-item"><span class="swatch" style="background:#f59e0b"></span>R1(+)</span><span class="leg-item"><span class="swatch" style="background:#ef4444"></span>R2(+)</span></div><canvas id="c_ltm"></canvas></div>
+      </section>
+      <div class="audit-bar">
+        <div><strong>Barlas Non-Negativity:</strong> <span id="a_nonneg">PASS</span></div>
+        <div><strong>Soil Moisture RC:</strong> <span id="a_hs_rc">--</span></div>
+        <div><strong>S3 CAL(132):</strong> <span id="a_cal_s3">--</span></div>
+        <div><strong>Authors:</strong> Parra Valencia, Barreto, Riatiga Pe&ntilde;a (UNAB) &amp; Mar&iacute;n Ospina (UNICAMACHO)</div>
+      </div>
+    </main>
+  </div>
+  <script>
+    const REF=[{m:0,p:115,c:.68,hs:140,rh:85},{m:12,p:78,c:.66,hs:118,rh:74},{m:24,p:124,c:.69,hs:136,rh:82},{m:36,p:142,c:.68,hs:152,rh:91},{m:48,p:92,c:.67,hs:124,rh:77},{m:60,p:110,c:.68,hs:131,rh:80},{m:72,p:148,c:.69,hs:156,rh:94},{m:84,p:154,c:.70,hs:162,rh:98},{m:96,p:72,c:.65,hs:112,rh:69},{m:108,p:84,c:.67,hs:116,rh:71},{m:120,p:128,c:.69,hs:138,rh:84},{m:132,p:120,c:.68,hs:135,rh:83}];
+    const sig=(x,s=.05)=>1/(1+Math.exp(-Math.max(-40,Math.min(40,x/Math.max(1e-4,s)))));
+    function rain(t){if(t<=0)return 115;if(t>=132)return 120;for(let i=0;i<REF.length-1;i++){const a=REF[i],b=REF[i+1];if(t>=a.m&&t<=b.m){const w=.5*(1-Math.cos(Math.PI*(t-a.m)/(b.m-a.m)));return Math.max(5,a.p+(b.p-a.p)*w+4*Math.sin(2*Math.PI*(t-1.5)/12));}}return 120;}
+    function sim(sc,cfg){const dt=.25,steps=528,ipml=.4+.3*cfg.pr+.2+.1,vif=sig(3.6,.05);let y=[140,85,cfg.cal0,.2],out=[];
+      function ax(t,st){const hs=Math.max(0,st[0]),rh=Math.max(0,st[1]),cal=Math.max(0,Math.min(1,st[2])),cap=Math.max(0,Math.min(1,st[3]));
+        const p=cfg.zero?0:rain(t),etp=32+2*Math.sin(2*Math.PI*(t-2)/12),cc=175;
+        const finf=p*cfg.inf*Math.max(.2,1-.2*(hs/cc)),fet=hs>0?Math.min(hs,etp*Math.min(1,hs/cc)):0,fperc=hs>0?Math.min(hs,.15*hs):0,fesc=hs>0?Math.min(hs,.45*hs*Math.pow(hs/cc,2)):0;
+        const frec=fperc*.8,fap=fesc*.45,br=Math.max(0,(86-rh)/86),est=Math.min(1,br*1.6);
+        const comp=sig(ipml-cfg.uIpml,.04)*sig(cal-cfg.uCob,.04)*vif,ld=2.2*Math.max(0,1-cal/.85),swR=sc===2?1:0,swI=sc===3?1:0;
+        const lam=Math.max(.8,4.6+ld-2.85*swI*comp),tr=sig(lam-cfg.tau,.35),det=Math.min(1,.65*est+.35*(1-cal));
+        const sen=Math.min(1,swR*det*sig(det-.42,.05)+swI*comp*(.38+.72*det)),esf=swI*comp*.7;
+        const dem=Math.max(8,cfg.dem*(1+.45*tr*br)*(1-.22*cap)),fext=rh>0?Math.min(rh,dem*(rh/(rh+40))):0,fdesc=rh>0?Math.min(rh,.22*rh*Math.pow(rh/85,2)):0;
+        const fmant=Math.max(0,(1-cal)*(.048+.022*cap+.028*esf)),pul=(t>0&&(t%24)<.5)?.012:0,fdeg=cal>0?Math.min(cal,cal*(.024+.025*est+pul)):0;
+        const facc=Math.max(0,(1-cap)*(sen/Math.max(.6,lam))),fer=cap>0?Math.min(cap,.032*cap):0;
+        const w1=.4*(fdesc/Math.max(1,frec+fap+1))+.2*(hs/cc),w2=.95*cap*(.5+swI*comp),w3=.65*(1-cal)+.3*(ld/2.2),w4=.85*tr*(.25+br),wt=Math.max(1e-6,w1+w2+w3+w4);
+        return {hs,rh,cal,cap,lam,comp,ipml,b1:w1/wt*100,b2:w2/wt*100,r1:w3/wt*100,r2:w4/wt*100,d:[finf-fet-fperc-fesc,frec+fap-fext-fdesc,fmant-fdeg,facc-fer]};}
+      for(let s=0;s<=steps;s++){const t=s*dt;if(s%4===0)out.push({m:Math.round(t),...ax(t,y)});if(s===steps)break;
+        const k1=ax(t,y).d,k2=ax(t+.125,y.map((v,i)=>v+.125*k1[i])).d,k3=ax(t+.125,y.map((v,i)=>v+.125*k2[i])).d,k4=ax(t+.25,y.map((v,i)=>v+.25*k3[i])).d;
+        y=y.map((v,i)=>Math.max(0,v+(dt/6)*(k1[i]+2*k2[i]+2*k3[i]+k4[i])));y[2]=Math.min(1,y[2]);y[3]=Math.min(1,y[3]);}
+      return out;}
+    function met(sv,rv){const n=rv.length;let mse=0,mp=0,ma=0,s2=0,a2=0,ss=0;for(let i=0;i<n;i++){const d=sv[i]-rv[i];mse+=d*d;mp+=Math.abs(d)/rv[i];ma+=rv[i];s2+=sv[i]*sv[i];a2+=rv[i]*rv[i];}mse/=n;ma/=n;for(let i=0;i<n;i++)ss+=Math.pow(rv[i]-ma,2);const r=Math.sqrt(mse);return{mape:mp/n*100,u:r/(Math.sqrt(s2/n)+Math.sqrt(a2/n)),r2:1-mse*n/ss};}
+    function draw(id,ser,o){const c=document.getElementById(id),dpr=window.devicePixelRatio||1,rc=c.getBoundingClientRect();c.width=Math.max(300,rc.width*dpr);c.height=Math.max(180,rc.height*dpr);const x=c.getContext("2d");x.scale(dpr,dpr);const W=rc.width,H=rc.height,p={l:44,r:14,t:12,b:28},pw=W-p.l-p.r,ph=H-p.t-p.b;x.clearRect(0,0,W,H);x.strokeStyle="#1e293b";
+      for(let i=0;i<=4;i++){const yy=p.t+ph*i/4;x.beginPath();x.moveTo(p.l,yy);x.lineTo(W-p.r,yy);x.stroke();x.fillStyle="#94a3b8";x.font="10px system-ui";x.textAlign="right";x.fillText((o.yMax-(o.yMax-o.yMin)*i/4).toFixed(o.dec||0),p.l-6,yy+3);}
+      for(let m=0;m<=132;m+=24){const xx=p.l+m/132*pw;x.beginPath();x.moveTo(xx,p.t);x.lineTo(xx,H-p.b);x.stroke();x.fillStyle="#94a3b8";x.textAlign="center";x.fillText(m,xx,H-10);}
+      if(o.hl!==undefined){const yy=p.t+(o.yMax-o.hl)/(o.yMax-o.yMin)*ph;x.save();x.setLineDash([4,4]);x.strokeStyle="#94a3b8";x.beginPath();x.moveTo(p.l,yy);x.lineTo(W-p.r,yy);x.stroke();x.restore();}
+      for(const s of ser){if(s.pts){x.fillStyle=s.c;for(const pt of s.d){x.beginPath();x.arc(p.l+pt.x/132*pw,p.t+(o.yMax-pt.y)/(o.yMax-o.yMin)*ph,3.2,0,Math.PI*2);x.fill();}}else{x.save();if(s.dash)x.setLineDash(s.dash);x.strokeStyle=s.c;x.lineWidth=s.w||2.1;x.beginPath();s.d.forEach((pt,i)=>{const xx=p.l+pt.x/132*pw,yy=p.t+(o.yMax-Math.max(o.yMin,Math.min(o.yMax,pt.y)))/(o.yMax-o.yMin)*ph;i?x.lineTo(xx,yy):x.moveTo(xx,yy);});x.stroke();x.restore();}}}
+    let last=null;
+    function run(){const cfg={uIpml:+umbral_ipml.value,uCob:+umbral_cob.value,cal0:+cal0.value,pr:+pr_val.value,inf:+coef_inf.value,dem:+dem_base.value,tau:+tau_val.value,zero:zero_rain.checked};
+      v_umbral_ipml.textContent=cfg.uIpml.toFixed(2);v_umbral_cob.textContent=cfg.uCob.toFixed(2);v_cal0.textContent=cfg.cal0.toFixed(4);v_pr.textContent=cfg.pr.toFixed(2);v_inf.textContent=cfg.inf.toFixed(2);v_dem.textContent=cfg.dem.toFixed(1);v_tau.textContent=cfg.tau.toFixed(1);
+      const s1=sim(1,cfg),s2=sim(2,cfg),s3=sim(3,cfg);last={s1,s2,s3};const e1=s1[132],e3=s3[132],m1=Math.min(...s1.map(r=>r.rh)),m3=Math.min(...s3.map(r=>r.rh)),mr=met(REF.map(p=>s3[p.m].rh),REF.map(p=>p.rh)),mh=met(REF.map(p=>s3[p.m].hs),REF.map(p=>p.hs));
+      k_rh_s3.textContent=e3.rh.toFixed(2)+" Mm³";k_rh_s1.textContent="vs. S1: "+e1.rh.toFixed(2)+" Mm³";k_rh_min.textContent=m3.toFixed(2)+" Mm³";k_rh_min_s1.textContent="S1 Min: "+m1.toFixed(2)+" Mm³";
+      k_lam_s3.textContent=e3.lam.toFixed(2)+" mo";k_lam_s3.className="kpi-num "+(e3.lam<cfg.tau?"ok":"bad");k_lam_red.textContent="Cut vs. S1: "+(((e1.lam-e3.lam)/e1.lam)*100).toFixed(1)+"%";
+      k_ipml.textContent=e3.ipml.toFixed(4);k_gate.textContent="Gate: "+(e3.comp>=.5?"OPEN":"BLOCKED");k_mape.textContent="MAPE "+mr.mape.toFixed(2)+"%";k_theil.textContent="Theil U: "+mr.u.toFixed(4)+" | R²: "+mr.r2.toFixed(4);
+      a_nonneg.textContent=s3.every(r=>r.hs>=0&&r.rh>=0)?"PASS":"FAIL";a_hs_rc.textContent="MAPE "+mh.mape.toFixed(2)+"% (U="+mh.u.toFixed(4)+")";a_cal_s3.textContent=e3.cal.toFixed(4);
+      draw("c_rh",[{c:"#ef4444",dash:[6,3],d:s1.map(r=>({x:r.m,y:r.rh}))},{c:"#f59e0b",dash:[4,4],d:s2.map(r=>({x:r.m,y:r.rh}))},{c:"#14b8a6",w:2.5,d:s3.map(r=>({x:r.m,y:r.rh}))},{c:"#38bdf8",pts:true,d:REF.map(p=>({x:p.m,y:p.rh}))}],{yMin:cfg.zero?0:45,yMax:110});
+      draw("c_hs",[{c:"#38bdf8",w:2.4,d:s3.map(r=>({x:r.m,y:r.hs}))},{c:"#ef4444",pts:true,d:REF.map(p=>({x:p.m,y:p.hs}))}],{yMin:cfg.zero?0:95,yMax:175});
+      draw("c_lam",[{c:"#ef4444",w:2.2,d:s1.map(r=>({x:r.m,y:r.lam}))},{c:"#f59e0b",dash:[5,4],d:s2.map(r=>({x:r.m,y:r.lam}))},{c:"#14b8a6",w:2.5,d:s3.map(r=>({x:r.m,y:r.lam}))}],{yMin:1,yMax:6.5,dec:1,hl:cfg.tau});
+      draw("c_ltm",[{c:"#14b8a6",w:2.4,d:s3.map(r=>({x:r.m,y:r.b2}))},{c:"#38bdf8",w:1.9,d:s3.map(r=>({x:r.m,y:r.b1}))},{c:"#f59e0b",dash:[5,4],d:s3.map(r=>({x:r.m,y:r.r1}))},{c:"#ef4444",dash:[2,3],d:s3.map(r=>({x:r.m,y:r.r2}))}],{yMin:0,yMax:85});}
+    document.querySelectorAll("input").forEach(e=>e.addEventListener("input",run));
+    btn_reset.onclick=()=>{umbral_ipml.value=.8;umbral_cob.value=.3;cal0.value=.6816;pr_val.value=1;coef_inf.value=.9;dem_base.value=28;tau_val.value=3;zero_rain.checked=false;run();};
+    btn_csv.onclick=()=>{if(!last)return;const rows=["mes,s3_hs,s3_rh,s3_cal,s3_lam,s1_rh,s1_lam"];for(let i=0;i<last.s3.length;i++){const a=last.s3[i],c=last.s1[i];rows.push([a.m,a.hs.toFixed(4),a.rh.toFixed(4),a.cal.toFixed(4),a.lam.toFixed(4),c.rh.toFixed(4),c.lam.toFixed(4)].join(","));}const u=URL.createObjectURL(new Blob([rows.join("\n")],{type:"text/csv"}));const a=document.createElement("a");a.href=u;a.download="simulacion_ipml_sd_132m.csv";a.click();URL.revokeObjectURL(u);};
+    window.addEventListener("resize",run);run();
+  </script>
+</body>
+</html>
